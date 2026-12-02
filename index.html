@@ -8,6 +8,19 @@
   <title>کندو | دستیار هوشمند</title>
 
   <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+  <script>
+    /* Eitaa SDK preload: start the SDK before the app loads (Eitaa developer rules §12) */
+    (function () {
+      try {
+        const webApp = window.Eitaa?.WebApp || window.EitaaWebApp || window.eitaa?.WebApp;
+        if (!webApp) return;
+        if (typeof webApp.ready === 'function') webApp.ready();
+        if (typeof webApp.expand === 'function') webApp.expand();
+      } catch (error) {
+        console.warn('Eitaa SDK initialization:', error);
+      }
+    })();
+  </script>
 
   <style>
     @font-face {
@@ -1979,11 +1992,65 @@
     if (view === "home") renderCurrentChat();
 
     closeMenu();
+
+    updateEitaaBackButton();
   }
 
   function switchFromMenu(view) {
     switchView(view);
   }
+
+  /* Eitaa BackButton: show it on sub-views, hide it on home (Eitaa developer rules §12) */
+
+  function updateEitaaBackButton() {
+    try {
+      const webApp = window.Eitaa?.WebApp ||
+                     window.EitaaWebApp ||
+                     window.eitaa?.WebApp;
+
+      const backButton = webApp?.BackButton;
+
+      if (!backButton) return;
+
+      if (currentView === 'home') {
+        if (typeof backButton.hide === 'function') {
+          backButton.hide();
+        }
+      } else {
+        if (typeof backButton.show === 'function') {
+          backButton.show();
+        }
+      }
+    } catch (error) {
+      console.warn('Eitaa BackButton update:', error);
+    }
+  }
+
+  (function registerEitaaBackButton() {
+    try {
+      const webApp = window.Eitaa?.WebApp ||
+                     window.EitaaWebApp ||
+                     window.eitaa?.WebApp;
+
+      const backButton = webApp?.BackButton;
+
+      if (
+        backButton &&
+        typeof backButton.onClick === 'function'
+      ) {
+        backButton.onClick(function () {
+          if (currentView !== 'home') {
+            switchView('home');
+          }
+        });
+      }
+
+      updateEitaaBackButton();
+
+    } catch (error) {
+      console.warn('Eitaa BackButton registration:', error);
+    }
+  })();
 
   function applyTheme(theme) {
     document.body.classList.toggle("dark", theme === "dark");
