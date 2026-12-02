@@ -1492,6 +1492,25 @@
     return id;
   }
 
+  function getEitaaInitData() {
+    try {
+      const webApp =
+        window.Eitaa?.WebApp ||
+        window.EitaaWebApp ||
+        window.eitaa?.WebApp;
+
+      if (!webApp) return "";
+
+      if (typeof webApp.initData !== "string") {
+        return "";
+      }
+
+      return webApp.initData;
+    } catch (error) {
+      return "";
+    }
+  }
+
   const userId = getUserId();
 
   function getToday() {
@@ -1827,7 +1846,8 @@
       },
       body: JSON.stringify({
         userId: userId,
-        message: message
+        message: message,
+        initData: getEitaaInitData()
       })
     });
 
