@@ -1291,8 +1291,8 @@
             <path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>
           </svg>
         </div>
-        <div class="account-name">کاربر کندو</div>
-        <div class="account-status">به کندو خوش آمدی!</div>
+        <div class="account-name" id="accountName">کاربر کندو</div>
+        <div class="account-status" id="accountStatus">به کندو خوش آمدی!</div>
         <div style="display:flex;justify-content:space-between;align-items:center">
           <strong style="font-size:13px">مصرف امروز</strong>
           <span class="plan-label">پلن رایگان</span>
@@ -2160,6 +2160,46 @@
     console.warn("Eitaa initialization:", error);
   }
 
+  /* Eitaa profile: show the user's Eitaa name and username in the Account view */
+
+  function fillEitaaProfile() {
+    try {
+      const webApp =
+        window.Eitaa?.WebApp ||
+        window.EitaaWebApp ||
+        window.eitaa?.WebApp;
+
+      if (!webApp) return;
+
+      const user = webApp.initDataUnsafe?.user;
+
+      if (!user) return;
+
+      const nameElement = document.getElementById('accountName');
+      const statusElement = document.getElementById('accountStatus');
+
+      if (!nameElement || !statusElement) return;
+
+      const firstName = user.first_name || '';
+      const lastName = user.last_name || '';
+
+      const fullName = `${firstName} ${lastName}`.trim();
+
+      if (fullName) {
+        nameElement.textContent = fullName;
+      }
+
+      if (user.username) {
+        statusElement.textContent = `@${user.username}`;
+      } else {
+        statusElement.textContent = 'وارد شده با حساب ایتا';
+      }
+
+    } catch (error) {
+      console.warn('Eitaa profile error:', error);
+    }
+  }
+
   /* Initial setup */
 
   function initialize() {
@@ -2167,6 +2207,7 @@
 
     applyTheme(theme);
     updateUsageUI();
+    fillEitaaProfile();
 
     if (!currentChatId || !conversations.some(c => c.id === currentChatId)) {
       createConversation();
